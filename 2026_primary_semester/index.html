@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <link rel="icon" href="static/wheat.svg">
+
+    <title>麦田 · 食堂菜品评价与备餐预估</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            background: #f3f6f1;
+            color: #163f32;
+            font: 16px "Microsoft YaHei", sans-serif;
+        }
+
+        nav,
+        main,
+        article {
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            min-width: 0;
+        }
+
+        nav {
+            width: 16%;
+            min-width: 175px;
+            background: white;
+            padding: 1vh 1.2%;
+        }
+
+        b {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 8vh;
+            padding-left: 12px;
+            font-size: 28px;
+        }
+
+        small {
+            color: #78867e;
+            margin: 1.5vh 12px 0.5vh;
+            letter-spacing: 2px;
+        }
+
+        button {
+            border: 0;
+            background: white;
+            color: inherit;
+            font: inherit;
+            border-radius: 8px;
+            padding: 7px 14px;
+            cursor: pointer;
+        }
+
+        nav button {
+            text-align: left;
+            flex: 1;
+            padding: 0 12px;
+        }
+
+        button:hover {
+            background: #eef5ee;
+        }
+
+        button.on {
+            background: #187554;
+            color: white;
+        }
+
+        main {
+            flex: 1;
+            padding: 2.6vh 2%;
+            gap: 2vh;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 17vh;
+            padding: 0 4%;
+            border-radius: 16px;
+            background: #faebcf url(static/field.png) center bottom/cover;
+        }
+
+        header img {
+            height: 96%;
+        }
+
+        h1 {
+            font-size: clamp(20px, 2.4vw, 40px);
+            margin: 0 0 1vh;
+        }
+
+        span {
+            color: #a85a10;
+        }
+
+        section {
+            display: none;
+            flex: 1;
+            min-height: 0;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        section.on {
+            display: flex;
+        }
+
+        article {
+            flex: 1 1 46%;
+            background: white;
+            padding: 14px;
+            border-radius: 16px;
+            height: 100%;
+            gap: 8px;
+        }
+
+        #result article,
+        #visit article {
+            height: calc(50% - 7px);
+        }
+
+        #visit article {
+            flex-basis: 100%;
+        }
+
+        h2 {
+            font-size: 17px;
+            margin: 0;
+            border-left: 4px solid #e4a139;
+            padding-left: 10px;
+        }
+
+        article>img,
+        object {
+            width: 100%;
+            min-height: 0;
+            flex: 1;
+            object-fit: contain;
+        }
+
+        #finding {
+            text-align: center;
+            color: #187554;
+            font-weight: bold;
+            padding: 10px;
+            background: #eff7f1;
+            border-radius: 8px;
+        }
+
+        #photos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        #photos img {
+            height: 100%;
+            width: auto;
+            min-width: 0;
+            object-fit: contain;
+        }
+
+        #dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        #dots button {
+            width: 10px;
+            height: 10px;
+            padding: 0;
+            border-radius: 50%;
+            background: #cedbd2;
+        }
+
+        #dots button.on {
+            background: #187554;
+        }
+
+        label {
+            float: right;
+            font-size: 14px;
+            font-weight: normal;
+            color: #187554;
+            cursor: pointer;
+        }
+
+        @media(max-width:760px) {
+            body {
+                font-size: 13px
+            }
+
+            nav {
+                min-width: 112px;
+                padding: 5px
+            }
+
+            b {
+                font-size: 18px;
+                padding: 0
+            }
+
+            small {
+                margin: 1vh 0
+            }
+
+            button,
+            nav button {
+                padding: 3px
+            }
+
+            header {
+                height: 12vh
+            }
+
+            header img {
+                display: none
+            }
+
+            article {
+                padding: 7px
+            }
+
+            h2 {
+                font-size: 13px
+            }
+
+            #result article {
+                flex-basis: 100%;
+                height: calc((100% - 28px) / 3)
+            }
+
+            #photos {
+                flex-wrap: wrap;
+                align-content: center;
+                container-type: size
+            }
+
+            #photos img {
+                height: min(45%, calc(25cqw - 4px))
+            }
+
+            #dots {
+                gap: 4px;
+                flex-wrap: wrap
+            }
+
+            #dots button {
+                width: 7px;
+                height: 7px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <b>
+            <img src="static/wheat.svg" width="35" height="35" alt="">麦田
+        </b>
+
+        <small>项目总览</small>
+        <button class="on" value="result">总体结果</button>
+        <button value="all">全菜评分与备餐</button>
+        <button value="charts/clean">清洗后数据</button>
+
+        <small>供需分析</small>
+        <button value="visit">食堂概况与实拍</button>
+        <button value="figures/04a">工作日与周末</button>
+        <button value="figures/04b">相关性热力图</button>
+
+        <small>菜品评价</small>
+        <button value="charts/sales">销量与需求</button>
+        <button value="charts/preference">客流与偏好</button>
+        <button value="charts/validation">评分检验</button>
+        <button value="charts/match">偏好与匹配度</button>
+
+        <small>备餐预估</small>
+        <button value="figures/10">模型与权重</button>
+        <button value="charts/forecast">全菜需求预测</button>
+        <button value="figures/13">整体回测</button>
+    </nav>
+
+    <main>
+        <header>
+            <div>
+                <h1>食堂菜品评价与<span>备餐预估</span></h1>上海交大闵行校区　2014.09 — 2015.01
+            </div>
+            <img src="static/lunch.svg" alt="">
+        </header>
+
+        <section id="result" class="on">
+            <article>
+                <h2>菜品偏好分布</h2>
+                <img src="charts/scores.png" alt="各分数段菜品数">
+            </article>
+            <article>
+                <h2>三餐备餐建议</h2>
+                <img src="charts/plan.png" alt="三餐备餐份数">
+            </article>
+            <article>
+                <h2>12 月至次年 1 月 · 每日预测误差</h2>
+                <img src="charts/errors.png" alt="每日预测误差">
+            </article>
+        </section>
+
+        <section id="all">
+            <article>
+                <h2>全部菜品 · 偏好分与 2 月 1 日备餐建议</h2>
+                <div>上下同位置为同一编号，悬停查看菜名与三餐份数。横线表示该餐无预测记录。</div>
+                <object data="charts/all.svg" type="image/svg+xml">全菜评分与备餐</object>
+            </article>
+        </section>
+
+        <section id="visit">
+            <article>
+                <h2>食堂概况</h2>
+                <img src="figures/09.png" alt="食堂概况">
+            </article>
+            <article>
+                <h2>食堂实拍<label>选择本地照片<input type="file" id="pick" accept="image/*" multiple hidden></label></h2>
+                <div id="photos"></div>
+                <div id="dots"></div>
+            </article>
+        </section>
+
+        <section id="detail">
+            <article>
+                <h2 id="title"></h2>
+                <div id="scope" hidden>统计范围为气温、降雨量和风速均有记录的 130 天。</div>
+                <div id="guide" hidden>每个点代表一个菜品编号。点在虚线上，表示两种情况下的平均同餐排名分相同。</div>
+
+                <div id="rating" hidden>
+                    <button value="charts/match">剩余与匹配度</button>
+                    <button value="charts/scatter">菜品分布</button>
+                </div>
+
+                <div id="model" hidden>
+                    <button value="figures/10">11 月选模</button>
+                    <button value="charts/models">分餐次比较</button>
+                    <button value="charts/weight">权重分布</button>
+                </div>
+
+                <img id="chart" src="charts/clean.png" alt="清洗后数据">
+                    <div id="finding" hidden>多数点靠近虚线，说明同一道菜在不同情况下的相对排名较稳定，实际需求量仍可能变化。</div>
+            </article>
+        </section>
+    </main>
+
+    <script>
+        var photos = document.getElementById("photos")
+        var dots = document.getElementById("dots")
+        var urls = []
+        var timer
+        var missing = [5, 19, 21, 25, 32, 34, 36, 38, 40, 50, 56, 61, 70, 72, 75, 80, 106, 108, 111, 117, 118]
+
+        for (var i = 1; i <= 122; i++) {
+            if (missing.indexOf(i) == -1) {
+                var num = String(i).padStart(3, "0")
+                urls.push("static/photos/P" + num + ".webp")
+            }
+        }
+
+        function play(page) {
+            clearTimeout(timer)
+            photos.innerHTML = ""
+            dots.innerHTML = ""
+            var pages = Math.ceil(urls.length / 6)
+
+            for (var i = page * 6; i < (page + 1) * 6 && i < urls.length; i++) {
+                var img = document.createElement("img")
+                img.src = urls[i]
+                img.alt = "食堂实拍 " + (i + 1)
+                photos.appendChild(img)
+            }
+
+            for (var i = 0; i < pages; i++) {
+                var dot = document.createElement("button")
+                dot.value = i
+                dot.title = "第 " + (i + 1) + " 组"
+                if (i == page) dot.className = "on"
+                dot.onclick = function () { play(Number(this.value)) }
+                dots.appendChild(dot)
+            }
+
+            timer = setTimeout(function () { play((page + 1) % pages) }, 3000)
+        }
+
+        document.getElementById("pick").onchange = function () {
+            urls = []
+            for (var i = 0; i < this.files.length; i++) {
+                urls.push(URL.createObjectURL(this.files[i]))
+            }
+            play(0)
+        }
+
+        var chart = document.getElementById("chart")
+        var tabs = document.querySelectorAll("#detail button")
+
+        function show(key, title) {
+            chart.src = key + ".png"
+            chart.alt = title
+            document.getElementById("scope").hidden = key != "figures/04a" && key != "figures/04b"
+            document.getElementById("guide").hidden = key != "charts/preference"
+            document.getElementById("finding").hidden = key != "charts/preference"
+            for (var i = 0; i < tabs.length; i++) {
+                tabs[i].classList.toggle("on", tabs[i].value == key)
+            }
+        }
+
+        for (var i = 0; i < tabs.length; i++) {
+            tabs[i].onclick = function () { show(this.value, this.innerText) }
+        }
+
+        var menu = document.querySelectorAll("nav button")
+
+        for (var i = 0; i < menu.length; i++) {
+            menu[i].onclick = function () {
+                clearTimeout(timer)
+                document.querySelector("nav button.on").className = ""
+                document.querySelector("section.on").className = ""
+                this.className = "on"
+                var key = this.value
+
+                if (key == "result" || key == "all" || key == "visit") {
+                    document.getElementById(key).className = "on"
+                    if (key == "visit") play(0)
+                } else {
+                    document.getElementById("detail").className = "on"
+                    document.getElementById("title").innerText = this.innerText
+                    document.getElementById("rating").hidden = key != "charts/match"
+                    document.getElementById("model").hidden = key != "figures/10"
+                    show(key, this.innerText)
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

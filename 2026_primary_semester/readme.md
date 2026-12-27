@@ -2,16 +2,26 @@
 
 > 小学期Python方向作业题
 <!--
-老师用AI随便生成了一个题目就让我们做
+用AI随便生成了一个题目就让我们做
 没有任何要求，没有任何数据，只有一个题目
 还不允许更换题目
-我说白了，做nm
+我说白了，做这个完全是浪费时间
 该死的作业
 -->
 
 **数据来源：EMC 杯智慧校园开放数据大赛，上海交大真实一卡通，2014-09-01 ~ 2015-01-31（153 天） + 2026年上交闵行校区一餐（大食堂）、四餐（小食堂）餐品及实价 + AI整合数据**
 
-## sjtu_canteen_dish_daily.csv 字段说明
+## 代码功能
+
+- `data/clean_data.py` 清洗数据，结果在 `data/clean_data/`
+- `main.py` 实现 总菜品评价(`results/score.csv`) 和 总备餐预估(`results/forecast.csv`)
+- `ppt_plot.py` 实现答辩PPT中所有图绘制，在 `figures/`
+- `web_plot.py` 实现网页中所有全量图绘制，在 `charts/`
+- `index.html` 网页展示全量图，图片素材在 `static/`
+
+## 字段说明
+
+### sjtu_canteen_dish_daily.csv 字段说明
 
 103139 行 × 19 列。一行记录某一天、某个食堂、某个窗口、某个餐次、某一道菜品的台账。
 
@@ -41,7 +51,7 @@
 
 ---
 
-## sjtu_canteen_daily_weather.csv 字段说明
+### sjtu_canteen_daily_weather.csv 字段说明
 
 306 行 × 9 列。一行记录某个食堂某一天的天气与客流。
 
@@ -61,7 +71,7 @@
 
 ---
 
-## sjtu_canteen_slot_traffic.csv 字段说明
+### sjtu_canteen_slot_traffic.csv 字段说明
 
 185 行 × 5 列。一行记录某个食堂某个 10 分钟时段槽的客流。表中没有日期列，数值为全期累计。
 
